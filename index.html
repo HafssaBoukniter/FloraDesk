@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloraDesk — Gestion de Pépinière & Météo Agricole</title>
+    <link rel="icon" type="image/x-icon" href="/images/icon.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css"
+        integrity="sha512-x9WwyMYBnlXMNQ6kQ/Lyzu1NqIhLQKL5Oq6xByfXuRj7s9CskyCbLv/1IjqzJmXwFXWr0ov6jBV7Qbc0hh9nHg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- link of tailwind css -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body>
+    <!--header-->
+    <header class="bg-green-950 text-white">
+        <nav class="w-full px-5 py-4">
+            <a href="index.html" class="flex items-center gap-3">
+                <img src="images/icon.png" alt="FloraDesk icon" class="w-12 h-12 object-contain">
+                <div>
+                    <h1 class="text-sm md:text-xl lg:text-2xl font-bold">FloraDesk</h1>
+                    <p>Pépinière Digitale</p>
+                </div>
+            </a>
+        </nav>
+    </header>
+
+    <!--main-->
+    <main class="w-full px-4 py-7">
+        <!--tableau de bord information & meteo-->
+        <section class="flex flex-col">
+
+            <div class="flex justify-between mb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">
+                        Bonjour !
+                    </h2>
+                    <p class="text-slate-500 mt-1">
+                        Voici un aperçu de votre pépinière aujourd'hui.
+                    </p>
+                </div>
+                <select id="ville" class="bg-white border border-slate-200 rounded-xl px-2 py-1 outline-none cursor-pointer">
+                    <option value="Safi">Safi</option>
+                    <option value="Rabat">Rabat</option>
+                    <option value="Marrakech">Marrakech</option>
+                    <option value="Casablanca">Casablanca</option>
+                    <option value="Agadir">Agadir</option>
+                    <option value="Nador">Nador</option>
+                    <option value="Meknès">Meknès</option>
+                    <option value="Youssoufia">Youssoufia</option>
+                </select>
+            </div>
+
+            <section id="plantes-information" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-5 border-green-200 rounded-xl">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-green-800 text-3xl"><i class="fa-solid fa-seedling"></i></span>
+                        <div>
+                            <h3 class="text-lg font-medium text-green-700 mb-3">References</h3>
+                            <h2 id="nombre-references" class="font-bold text-3xl text-green-950">0</h2>
+                            <p class="text-sm text-green-800 mt-1">Espèces en stock</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-5 border-blue-200 rounded-xl">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-blue-800 text-3xl"><i class="fa-solid fa-seedling"></i></span>
+                        <div>
+                            <h3 class="text-lg font-medium text-blue-700 mb-3">Quantité</h3>
+                            <h2 id="nombre-quantity" class="font-bold text-3xl text-green-950">0</h2>
+                            <p class="text-sm text-blue-800 mt-1">Unités totales</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-5 border-orange-200 rounded-xl">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-orange-800 text-3xl"><i class="fa-solid fa-coins"></i></span>
+                        <div>
+                            <h3 class="text-lg font-medium text-orange-700 mb-3">Valeur Totale</h3>
+                            <h2 id="nombre-total" class="font-bold text-3xl text-green-950">0</h2>
+                            <p class="text-sm text-orange-800 mt-1">Valeur de l'inventaire</p>
+                        </div>
+                    </div>
+                </div>
+                <!--weather-->
+                <div id="meteo" class="bg-gradient-to-br from-sky-100 to-blue-200 border border-blue-200 rounded-2xl p-5 mb-4">
+                    <div class="flex items-center gap-6">
+                        <div id="weather-info">
+                            <h3 class="font-bold text-slate-800">Météo à <span id="nom-ville"></span></h3>
+                            <h2 id="temperature" class="text-3xl font-bold text-slate-900">--°C</h2>
+                            <p class="text-sm text-slate-700">Vente : <span id="vente"></span>Km/h</p>
+                            <p class="text-sm text-slate-700">Précipitation : <span id="precipitation"></span>mm</p>
+                        </div>
+                        <div class="weather-advice" class="mt-4 bg-white/60 rounded-xl p-3">
+                            <h4 class="font-semibold text-sm mb-1">Conseil d'entretien</h4>
+                            <p id="conseil-meteo" class="text-xs text-slate-700">Chargement des conseils météo...</p>
+                        </div>
+                    </div>
+                    <p id="erreur-meteo" class="text-red-600 text-sm mt-2"></p>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <!--footer-->
+    <footer>
+        <div class="max-w-7xl mx-auto px-6 py-5 text-center text-sm text-slate-500">
+            &copy; FloraDesk — Gestion de Pépinière & Météo Agricole.
+        </div>
+    </footer>
+
+
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
