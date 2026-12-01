@@ -11,9 +11,9 @@ export async function initialiser(){
 
         const floradesk = await response.json();
 
-        sauvegarder(floradesk);
+        sauvegarder(floradesk.plants);
 
-        return floradesk;
+        return floradesk.plants;
 
     }catch(error){
         console.error("Error  : ",error);

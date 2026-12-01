@@ -1,7 +1,7 @@
 export function renderCardPlante(floradesk){
     const cards = document.getElementById("card-plantes");
 
-    cards.innerHTML = floradesk.plants.map(flora =>{
+    cards.innerHTML = floradesk.map(flora =>{
         const {id,image,name,category,quantity,price} = flora;
 
         return `
