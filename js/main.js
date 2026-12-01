@@ -1,6 +1,7 @@
 import { initialiser } from "./store.js";
 import { renderCardPlante } from "./render.js";
 import { valider } from "./validation.js";
+import { totalQuantity, totalReference, totalValeur } from "./kpi.js";
 
 const loading = document.querySelector("#loading");
 const error = document.querySelector("#error");
@@ -18,6 +19,9 @@ const errorPrice = document.querySelector("#error-price");
 const errorQuantity = document.querySelector("#error-quantity");
 const errorImage = document.querySelector("#error-image");
 const formAddModif = document.querySelector("#form-add-modif");
+const totalReferences = document.getElementById("nombre-references");
+const totalQuantites = document.getElementById("nombre-quantity");
+const totalValeurs = document.getElementById("nombre-total");
 
 let floradesk = [];
 
@@ -48,7 +52,11 @@ async function afficher(){
             const erreur = valider(data);
 
             afficherError(erreur);
-        })
+        });
+
+        totalReferences.textContent = totalReference(floradesk);
+        totalQuantites.textContent = totalQuantity(floradesk);
+        totalValeurs.textContent = totalValeur(floradesk);
 
         recupererCategorySelect(categorySelect);
         recupererCategorySelect(categorieSelect);
