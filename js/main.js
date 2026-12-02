@@ -1,5 +1,5 @@
 import { initialiser, sauvegarder } from "./store.js";
-import { renderCardPlante } from "./render.js";
+import { filtrerTrie, renderCardPlante } from "./render.js";
 import { valider } from "./validation.js";
 import { totalQuantity, totalReference, totalValeur } from "./kpi.js";
 import { forecastFetch, weatherFetch } from "./weather.js";
@@ -32,6 +32,9 @@ const nomVille = document.getElementById("nom-ville");
 const temperature = document.getElementById("temperature");
 const vente = document.getElementById("vente");
 const precipitation = document.getElementById("precipitation");
+const searchInput = document.getElementById("search-plant");
+const category = document.getElementById("category");
+const tri = document.getElementById("tri");
 
 let floradesk = [];
 let modeModification = false;
@@ -181,6 +184,16 @@ async function afficher(){
             console.log(forecast);
         });
 
+        searchInput.addEventListener("input", () =>{
+            renderCardPlante(filtrerTrie(floradesk));
+        });
+        category.addEventListener("change", () =>{
+            renderCardPlante(filtrerTrie(floradesk));
+        });
+        tri.addEventListener("change", () =>{
+            renderCardPlante(filtrerTrie(floradesk));
+        });
+
         totalReferences.textContent = totalReference(floradesk);
         totalQuantites.textContent = totalQuantity(floradesk);
         totalValeurs.textContent = totalValeur(floradesk);
@@ -203,6 +216,11 @@ afficher();
 function recupererCategorySelect(select){
     let category = new Set();
 
+    const optionAll = document.createElement("option");
+    optionAll.value = "";
+    optionAll.textContent = "Toutes les catégories";
+    select.appendChild(optionAll);
+
     floradesk.forEach(flora =>{
         if(flora.category){
             category.add(flora.category);
@@ -220,6 +238,11 @@ function recupererCategorySelect(select){
 function recupererExpositionSelect(select){
     let expositions = new Set();
 
+    const optionAll = document.createElement("option");
+    optionAll.value = "";
+    optionAll.textContent = "Toutes les expositions";
+    select.appendChild(optionAll);
+
     floradesk.forEach(flora =>{
         if(flora.exposition){
             expositions.add(flora.exposition);
@@ -235,6 +258,11 @@ function recupererExpositionSelect(select){
 }
 function recupererWateringSelect(select){
     let watering = new Set();
+
+    const optionAll = document.createElement("option");
+    optionAll.value = "";
+    optionAll.textContent = "Toutes les arrosages";
+    select.appendChild(optionAll);
 
     floradesk.forEach(flora =>{
         if(flora.watering){

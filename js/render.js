@@ -52,3 +52,20 @@ export function renderCardPlante(floradesk){
         `;
     }).join("");
 }
+
+export function filtrerTrie(floradesk){
+    const searchInput = document.getElementById("search-plant").value.trim().toLowerCase();
+    const categorySelect = document.getElementById("category").value;
+    const triSelect = document.getElementById("tri").value;
+
+    const filtrage = floradesk.filter(flora =>{
+        const search = flora.name.toLowerCase().includes(searchInput) || flora.scientificName.toLowerCase().includes(searchInput);
+        const categorie = categorySelect === "" || flora.category === categorySelect; 
+
+        return search && categorie;
+    });
+
+    filtrage.sort((a,b) => triSelect === "az" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+
+    return filtrage;
+}
