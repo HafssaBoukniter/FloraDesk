@@ -78,6 +78,24 @@ async function afficher(){
             }
         });
 
+        cards.addEventListener("click", e =>{
+            e.preventDefault();
+            const btn = e.target.closest(".btn-supprimer");
+            const id = btn.dataset.id;
+
+            if(!btn) return;
+
+            floradesk = floradesk.filter(flora => flora.id !== id);
+
+            sauvegarder(floradesk);
+
+            renderCardPlante(floradesk);
+
+            totalReferences.textContent = totalReference(floradesk);
+            totalQuantites.textContent = totalQuantity(floradesk);
+            totalValeurs.textContent = totalValeur(floradesk);
+        });
+
         totalReferences.textContent = totalReference(floradesk);
         totalQuantites.textContent = totalQuantity(floradesk);
         totalValeurs.textContent = totalValeur(floradesk);
