@@ -1,4 +1,4 @@
-import { initialiser } from "./store.js";
+import { initialiser, sauvegarder } from "./store.js";
 import { renderCardPlante } from "./render.js";
 import { valider } from "./validation.js";
 import { totalQuantity, totalReference, totalValeur } from "./kpi.js";
@@ -22,6 +22,7 @@ const formAddModif = document.querySelector("#form-add-modif");
 const totalReferences = document.getElementById("nombre-references");
 const totalQuantites = document.getElementById("nombre-quantity");
 const totalValeurs = document.getElementById("nombre-total");
+const cards = document.getElementById("card-plantes");
 
 let floradesk = [];
 
@@ -52,6 +53,29 @@ async function afficher(){
             const erreur = valider(data);
 
             afficherError(erreur);
+
+            if(Object.keys(erreur).length === 0){
+                const nouvPlant = {
+                    id : genererId(),
+                    ...data
+                }
+
+                floradesk = [...floradesk,nouvPlant];
+
+                console.log(nouvPlant);
+
+                sauvegarder(floradesk);
+
+                renderCardPlante(floradesk);
+
+                totalReferences.textContent = totalReference(floradesk);
+                totalQuantites.textContent = totalQuantity(floradesk);
+                totalValeurs.textContent = totalValeur(floradesk);
+
+                formAddModif.reset();
+
+                aside.classList.add("hidden");
+            }
         });
 
         totalReferences.textContent = totalReference(floradesk);
@@ -143,4 +167,10 @@ function afficherError(error){
     errorPrice.textContent = error.price;
     errorQuantity.textContent = error.quantity;
     errorImage.textContent = error.image;
+}
+
+function genererId(){
+    const lastPlant = floradesk[floradesk.length - 1];
+    let lastId = Number(lastPlant.id.slice(4));
+    return `plt-${++lastId}`
 }

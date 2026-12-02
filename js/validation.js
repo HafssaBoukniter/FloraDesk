@@ -2,7 +2,7 @@ const erreur ={};
 const REGEX_Nom = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{1,39}$/;
 const REGEX_QUANTITY = /^\d+$/;
 const REGEX_PRICE = /^\d+([.,]\d{1,2})?$/;
-const REGEX_URL = /^https?:\/\/\S+\.(jpe?g|png|webp|gif|svg)$/i;
+const REGEX_URL = /^https?:\/\/\S+$/i;
 
 export function valider(data){
     if(!data.name.trim() || !REGEX_Nom.test(data.name)){
