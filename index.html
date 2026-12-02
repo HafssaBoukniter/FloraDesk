@@ -58,7 +58,7 @@
             </div>
 
             <section id="plantes-information" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-gradient-to-br from-green-50 to-green-100 p-5 border-green-200 rounded-xl">
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-4 border-green-200 rounded-xl">
                     <div class="flex items-center gap-4 mb-4">
                         <span class="text-green-800 text-3xl"><i class="fa-solid fa-seedling"></i></span>
                         <div>
@@ -68,7 +68,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-5 border-blue-200 rounded-xl">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 border-blue-200 rounded-xl">
                     <div class="flex items-center gap-4 mb-4">
                         <span class="text-blue-800 text-3xl"><i class="fa-solid fa-cube"></i></span>
                         <div>
@@ -78,7 +78,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-5 border-orange-200 rounded-xl">
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-4 border-orange-200 rounded-xl">
                     <div class="flex items-center gap-4 mb-4">
                         <span class="text-orange-800 text-3xl"><i class="fa-solid fa-coins"></i></span>
                         <div>
@@ -89,18 +89,15 @@
                     </div>
                 </div>
                 <!--weather-->
-                <div id="meteo" class="bg-gradient-to-br from-sky-100 to-blue-200 border border-blue-200 rounded-2xl p-5 mb-4">
-                    <div class="flex items-center gap-6">
+                <div id="meteo" class="bg-gradient-to-br from-sky-100 to-blue-200 border border-blue-200 rounded-2xl p-6 mb-4 h-full">
+                    <div class="flex items-center h-full">
                         <div id="weather-info">
                             <h3 class="font-bold text-slate-800">Météo à <span id="nom-ville"></span></h3>
-                            <h2 id="temperature" class="text-3xl font-bold text-slate-900">--°C</h2>
+                            <h2 class="text-3xl font-bold text-slate-900"><span id="temperature"></span>°C</h2>
                             <p class="text-sm text-slate-700">Vente : <span id="vente"></span>Km/h</p>
                             <p class="text-sm text-slate-700">Précipitation : <span id="precipitation"></span>mm</p>
                         </div>
-                        <div class="weather-advice" class="mt-4 bg-white/60 rounded-xl p-3">
-                            <h4 class="font-semibold text-sm mb-1">Conseil d'entretien</h4>
-                            <p id="conseil-meteo" class="text-xs text-slate-700">Chargement des conseils météo...</p>
-                        </div>
+                        
                     </div>
                     <p id="erreur-meteo" class="text-red-600 text-sm mt-2"></p>
                 </div>
@@ -125,8 +122,8 @@
                     </select>
                     <select name="tri" id="tri"
                         class="outline-none bg-white border border-slate-200 focus:border-green-600  rounded-xl ms-5 lg:ms-0 px-3 lg:px-4">
-                        <option value="">Trier par : Nom (A-Z)</option>
-                        <option value="">Trier par : Nom (Z-A)</option>
+                        <option value="az">Trier par : Nom (A-Z)</option>
+                        <option value="za">Trier par : Nom (Z-A)</option>
                     </select>
                     <button type="button" id="ouvrir-ajout" class="bg-green-800 hover:bg-green-900 text-white px-5 py-3 rounded-xl text-sm font-semibold">
                         <i class="fa-solid fa-plus"></i>

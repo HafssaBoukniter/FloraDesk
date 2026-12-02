@@ -2,6 +2,7 @@ import { initialiser, sauvegarder } from "./store.js";
 import { renderCardPlante } from "./render.js";
 import { valider } from "./validation.js";
 import { totalQuantity, totalReference, totalValeur } from "./kpi.js";
+import { forecastFetch, weatherFetch } from "./weather.js";
 
 const loading = document.querySelector("#loading");
 const error = document.querySelector("#error");
@@ -26,6 +27,11 @@ const cards = document.getElementById("card-plantes");
 const titreForm = document.getElementById("titre-formulaire");
 const paragraph = document.getElementById("paragraph");
 const btnForm = document.getElementById("btn");
+const villeSelect = document.getElementById("ville");
+const nomVille = document.getElementById("nom-ville");
+const temperature = document.getElementById("temperature");
+const vente = document.getElementById("vente");
+const precipitation = document.getElementById("precipitation");
 
 let floradesk = [];
 let modeModification = false;
@@ -148,6 +154,31 @@ async function afficher(){
             document.getElementById("quantite-plante").value = plante.quantity;
             document.getElementById("prix-plante").value = plante.price;
             document.getElementById("image-plante").value = plante.image;
+        });
+
+        let ville = villeSelect.value;
+        let weather = await weatherFetch(ville);
+        let forecast = await forecastFetch(weather[0].latitude,weather[0].longitude);
+
+        nomVille.textContent = ville;
+        temperature.textContent = forecast.current.temperature_2m;
+        vente.textContent = forecast.current.wind_speed_10m;
+        precipitation.textContent = forecast.current.precipitation;
+
+        console.log(weather);
+        console.log(forecast);
+
+        villeSelect.addEventListener("change",async e =>{
+            ville = e.target.value;
+            weather = await weatherFetch(ville);
+            forecast = await forecastFetch(weather[0].latitude,weather[0].longitude);
+
+            nomVille.textContent = ville;
+            vente.textContent = forecast.current.temperature_2m;
+            precipitation.textContent = forecast.current.precipitation;
+
+            console.log(weather);
+            console.log(forecast);
         });
 
         totalReferences.textContent = totalReference(floradesk);
