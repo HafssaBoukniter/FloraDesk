@@ -23,8 +23,13 @@ const totalReferences = document.getElementById("nombre-references");
 const totalQuantites = document.getElementById("nombre-quantity");
 const totalValeurs = document.getElementById("nombre-total");
 const cards = document.getElementById("card-plantes");
+const titreForm = document.getElementById("titre-formulaire");
+const paragraph = document.getElementById("paragraph");
+const btnForm = document.getElementById("btn");
 
 let floradesk = [];
+let modeModification = false;
+let idModif = null;
 
 async function afficher(){
     loading.classList.remove("hidden");
@@ -48,42 +53,63 @@ async function afficher(){
 
         formAddModif.addEventListener("submit", e =>{
             e.preventDefault();
-            const data = getFormData();
+            if(modeModification){
+                const dataUp = getFormUpdateData();
 
-            const erreur = valider(data);
+                const erreur = valider(dataUp);
 
-            afficherError(erreur);
+                afficherError(erreur);
 
-            if(Object.keys(erreur).length === 0){
-                const nouvPlant = {
-                    id : genererId(),
-                    ...data
+                if(Object.keys(erreur).length === 0){
+                    floradesk = floradesk.map(flora =>{
+                        return flora.id == idModif ? {...flora,...dataUp} : flora;
+                    });
                 }
+            }else{
+                const data = getFormData();
 
-                floradesk = [...floradesk,nouvPlant];
+                const erreur = valider(data);
 
-                console.log(nouvPlant);
+                afficherError(erreur);
 
-                sauvegarder(floradesk);
+                if(Object.keys(erreur).length === 0){
+                    const nouvPlant = {
+                        id : genererId(),
+                        ...data
+                    }
 
-                renderCardPlante(floradesk);
-
-                totalReferences.textContent = totalReference(floradesk);
-                totalQuantites.textContent = totalQuantity(floradesk);
-                totalValeurs.textContent = totalValeur(floradesk);
-
-                formAddModif.reset();
-
-                aside.classList.add("hidden");
+                    floradesk = [...floradesk,nouvPlant];
+                }
             }
+
+            sauvegarder(floradesk);
+
+            renderCardPlante(floradesk);
+
+            totalReferences.textContent = totalReference(floradesk);
+            totalQuantites.textContent = totalQuantity(floradesk);
+            totalValeurs.textContent = totalValeur(floradesk);
+
+            formAddModif.reset();
+
+            modeModification = false;
+            idModif = null;
+
+            titreForm.textContent = "Ajouter une plante";
+            paragraph.textContent = "Remplissagez les informations.";
+
+            btnForm.textContent = "Enregister";
+
+            aside.classList.add("hidden");
         });
 
         cards.addEventListener("click", e =>{
             e.preventDefault();
             const btn = e.target.closest(".btn-supprimer");
-            const id = btn.dataset.id;
 
             if(!btn) return;
+
+            const id = btn.dataset.id;
 
             floradesk = floradesk.filter(flora => flora.id !== id);
 
@@ -94,6 +120,34 @@ async function afficher(){
             totalReferences.textContent = totalReference(floradesk);
             totalQuantites.textContent = totalQuantity(floradesk);
             totalValeurs.textContent = totalValeur(floradesk);
+        });
+
+        cards.addEventListener("click",e =>{
+            e.preventDefault();
+            const btnModif = e.target.closest(".btn-modifier");
+            
+            if(!btnModif) return;
+
+            idModif = btnModif.dataset.id;
+            const plante = floradesk.find(flora => flora.id == idModif); 
+
+            modeModification = true;
+
+            aside.classList.remove("hidden");
+
+            titreForm.textContent = "Modifier une plante";
+            paragraph.textContent = "Pré-remplissagez les informations.";
+
+            btnForm.textContent = "Modifier";
+
+            document.getElementById("nom-plante").value = plante.name;
+            document.getElementById("nom-scientific").value = plante.scientificName;
+            document.getElementById("categorie").value = plante.category;
+            document.getElementById("exposition").value = plante.exposition;
+            document.getElementById("watering").value = plante.watering;
+            document.getElementById("quantite-plante").value = plante.quantity;
+            document.getElementById("prix-plante").value = plante.price;
+            document.getElementById("image-plante").value = plante.image;
         });
 
         totalReferences.textContent = totalReference(floradesk);
@@ -191,4 +245,17 @@ function genererId(){
     const lastPlant = floradesk[floradesk.length - 1];
     let lastId = Number(lastPlant.id.slice(4));
     return `plt-${++lastId}`
+}
+
+function getFormUpdateData(){
+    return{
+        name : document.getElementById("nom-plante").value,
+        scientificName : document.getElementById("nom-scientific").value,
+        category : document.getElementById("categorie").value,
+        exposition : document.getElementById("exposition").value,
+        watering : document.getElementById("watering").value,
+        quantity : document.getElementById("quantite-plante").value,
+        price : document.getElementById("prix-plante").value,
+        image : document.getElementById("image-plante").value
+    }
 }
