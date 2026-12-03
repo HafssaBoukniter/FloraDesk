@@ -1,5 +1,5 @@
 import { initialiser, sauvegarder } from "./store.js";
-import { filtrerTrie, renderCardPlante } from "./render.js";
+import { filtrerTrie, renderCardPlante, renderPagination } from "./render.js";
 import { valider } from "./validation.js";
 import { totalQuantity, totalReference, totalValeur } from "./kpi.js";
 import { forecastFetch, weatherFetch } from "./weather.js";
@@ -35,10 +35,14 @@ const precipitation = document.getElementById("precipitation");
 const searchInput = document.getElementById("search-plant");
 const category = document.getElementById("category");
 const tri = document.getElementById("tri");
+const pagination = document.getElementById("pagination");
 
 let floradesk = [];
+let plantesFiltrer = [];
 let modeModification = false;
 let idModif = null;
+let currentPage = 1;
+let limit = 9;
 
 async function afficher(){
     loading.classList.remove("hidden");
@@ -46,12 +50,21 @@ async function afficher(){
 
     try{
         floradesk =await initialiser();
+        plantesFiltrer = floradesk;
         console.table(floradesk);
 
-        renderCardPlante(floradesk);
-        
         btnOuvrir.addEventListener("click", e =>{
             e.preventDefault();
+
+            modeModification = false;
+            idModif = null;
+
+            titreForm.textContent = "Ajouter une plante";
+            paragraph.textContent = "Remplissagez les informations.";
+            btnForm.textContent = "Enregister";
+
+            formAddModif.reset();
+
             aside.classList.remove("hidden");
         });
 
@@ -69,11 +82,12 @@ async function afficher(){
 
                 afficherError(erreur);
 
-                if(Object.keys(erreur).length === 0){
-                    floradesk = floradesk.map(flora =>{
-                        return flora.id == idModif ? {...flora,...dataUp} : flora;
-                    });
-                }
+                if(Object.keys(erreur).length > 0) return;
+
+                floradesk = floradesk.map(flora =>{
+                    return flora.id === idModif ? {...flora,...dataUp} : flora;
+                });
+                
             }else{
                 const data = getFormData();
 
@@ -81,23 +95,24 @@ async function afficher(){
 
                 afficherError(erreur);
 
-                if(Object.keys(erreur).length === 0){
-                    const nouvPlant = {
-                        id : genererId(),
-                        ...data
-                    }
+                if(Object.keys(erreur).length > 0) return;
 
-                    floradesk = [...floradesk,nouvPlant];
+                const nouvPlante = {
+                    id : genererId(),
+                    ...data
                 }
+
+                floradesk.push(nouvPlante);
+                currentPage = 1;
             }
 
             sauvegarder(floradesk);
 
-            renderCardPlante(floradesk);
+            plantesFiltrer = filtrerTrie(floradesk);
 
-            totalReferences.textContent = totalReference(floradesk);
-            totalQuantites.textContent = totalQuantity(floradesk);
-            totalValeurs.textContent = totalValeur(floradesk);
+            afficherContenus();
+
+            statistique();
 
             formAddModif.reset();
 
@@ -114,49 +129,49 @@ async function afficher(){
 
         cards.addEventListener("click", e =>{
             e.preventDefault();
-            const btn = e.target.closest(".btn-supprimer");
+            const btnSup = e.target.closest(".btn-supprimer");
 
-            if(!btn) return;
+            if(btnSup){
+                const id = btnSup.dataset.id;
 
-            const id = btn.dataset.id;
+                floradesk = floradesk.filter(flora => flora.id !== id);
 
-            floradesk = floradesk.filter(flora => flora.id !== id);
+                plantesFiltrer = filtrerTrie(floradesk);
 
-            sauvegarder(floradesk);
+                sauvegarder(floradesk);
 
-            renderCardPlante(floradesk);
+                afficherContenus();
 
-            totalReferences.textContent = totalReference(floradesk);
-            totalQuantites.textContent = totalQuantity(floradesk);
-            totalValeurs.textContent = totalValeur(floradesk);
-        });
+                
+                statistique();
+            }
 
-        cards.addEventListener("click",e =>{
-            e.preventDefault();
             const btnModif = e.target.closest(".btn-modifier");
-            
-            if(!btnModif) return;
 
-            idModif = btnModif.dataset.id;
-            const plante = floradesk.find(flora => flora.id == idModif); 
+            if(btnModif){
+                idModif = btnModif.dataset.id;
+                const plante = floradesk.find(flora => flora.id === idModif); 
 
-            modeModification = true;
+                if(!plante) return;
 
-            aside.classList.remove("hidden");
+                modeModification = true;
 
-            titreForm.textContent = "Modifier une plante";
-            paragraph.textContent = "Pré-remplissagez les informations.";
+                aside.classList.remove("hidden");
 
-            btnForm.textContent = "Modifier";
+                titreForm.textContent = "Modifier une plante";
+                paragraph.textContent = "Pré-remplissagez les informations.";
 
-            document.getElementById("nom-plante").value = plante.name;
-            document.getElementById("nom-scientific").value = plante.scientificName;
-            document.getElementById("categorie").value = plante.category;
-            document.getElementById("exposition").value = plante.exposition;
-            document.getElementById("watering").value = plante.watering;
-            document.getElementById("quantite-plante").value = plante.quantity;
-            document.getElementById("prix-plante").value = plante.price;
-            document.getElementById("image-plante").value = plante.image;
+                btnForm.textContent = "Modifier";
+
+                document.getElementById("nom-plante").value = plante.name;
+                document.getElementById("nom-scientific").value = plante.scientificName;
+                document.getElementById("categorie").value = plante.category;
+                document.getElementById("exposition").value = plante.exposition;
+                document.getElementById("watering").value = plante.watering;
+                document.getElementById("quantite-plante").value = plante.quantity;
+                document.getElementById("prix-plante").value = plante.price;
+                document.getElementById("image-plante").value = plante.image;
+            }
         });
 
         let ville = villeSelect.value;
@@ -177,7 +192,8 @@ async function afficher(){
             forecast = await forecastFetch(weather[0].latitude,weather[0].longitude);
 
             nomVille.textContent = ville;
-            vente.textContent = forecast.current.temperature_2m;
+            temperature.textContent = forecast.current.temperature_2m;
+            vente.textContent = forecast.current.wind_speed_10m;
             precipitation.textContent = forecast.current.precipitation;
 
             console.log(weather);
@@ -185,18 +201,49 @@ async function afficher(){
         });
 
         searchInput.addEventListener("input", () =>{
-            renderCardPlante(filtrerTrie(floradesk));
+            plantesFiltrer = filtrerTrie(floradesk);
+            currentPage = 1;
+            afficherContenus();
         });
         category.addEventListener("change", () =>{
-            renderCardPlante(filtrerTrie(floradesk));
+            plantesFiltrer = filtrerTrie(floradesk);
+            currentPage = 1;
+            afficherContenus();
         });
         tri.addEventListener("change", () =>{
-            renderCardPlante(filtrerTrie(floradesk));
+            plantesFiltrer = filtrerTrie(floradesk);
+            currentPage = 1;
+            afficherContenus();
         });
 
-        totalReferences.textContent = totalReference(floradesk);
-        totalQuantites.textContent = totalQuantity(floradesk);
-        totalValeurs.textContent = totalValeur(floradesk);
+        function afficherContenus(){
+            const totalPages = Math.ceil(plantesFiltrer.length / limit);
+
+            if(currentPage > totalPages){
+                currentPage = totalPages || 1;
+            }
+
+            const start = (currentPage -1) * limit;
+            const contenusPage = plantesFiltrer.slice(start,start + limit);
+
+            renderCardPlante(contenusPage);
+
+            renderPagination(currentPage,totalPages);
+        }
+
+        afficherContenus();
+
+        pagination.addEventListener("click",e =>{
+            e.preventDefault();
+            const btn = e.target.closest("button");
+            if(!btn) return;
+
+            currentPage = Number(btn.dataset.page);
+
+            afficherContenus();
+        });
+
+        statistique();
 
         recupererCategorySelect(categorySelect);
         recupererCategorySelect(categorieSelect);
@@ -303,7 +350,7 @@ function afficherError(error){
 function genererId(){
     const lastPlant = floradesk[floradesk.length - 1];
     let lastId = Number(lastPlant.id.slice(4));
-    return `plt-${++lastId}`
+    return `plt-${lastId + 1}`
 }
 
 function getFormUpdateData(){
@@ -317,4 +364,10 @@ function getFormUpdateData(){
         price : document.getElementById("prix-plante").value,
         image : document.getElementById("image-plante").value
     }
+}
+
+function statistique(){
+    totalReferences.textContent = totalReference(floradesk);
+    totalQuantites.textContent = totalQuantity(floradesk);
+    totalValeurs.textContent = totalValeur(floradesk);
 }

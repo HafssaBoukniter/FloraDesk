@@ -58,7 +58,9 @@ export function filtrerTrie(floradesk){
     const categorySelect = document.getElementById("category").value;
     const triSelect = document.getElementById("tri").value;
 
-    const filtrage = floradesk.filter(flora =>{
+    let results = [...floradesk]
+
+    const filtrage = results.filter(flora =>{
         const search = flora.name.toLowerCase().includes(searchInput) || flora.scientificName.toLowerCase().includes(searchInput);
         const categorie = categorySelect === "" || flora.category === categorySelect; 
 
@@ -68,4 +70,37 @@ export function filtrerTrie(floradesk){
     filtrage.sort((a,b) => triSelect === "az" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
 
     return filtrage;
+}
+
+export function renderPagination(page,total){
+    const pagination = document.getElementById("pagination");
+   
+    if(!pagination) return;
+  
+    if(total <= 1){
+        pagination.innerHTML = "";
+        return;
+    }
+    
+    let pages = "";
+
+    if(page > 1){
+        pages += `
+            <button type="button" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""} class="px-4 py-2 rounded-lg bg-green-400 text-white hover:bg-green-600"><</button>
+        `;
+    }
+
+    for(let i = 1; i <= total; i++){
+        pages += `
+            <button type="button" data-page="${i}" ${page == i ? "disabled" : ""} class="px-4 py-2 rounded-lg ${page === i ? "bg-green-500" : "bg-green-400"} text-white hover:bg-green-600">${i}</button>
+        `;
+    }
+
+    if(page < total){
+        pages += `
+            <button type="button" data-page="${page + 1}" ${page >= total ? "disabled" : ""} class="px-4 py-2 rounded-lg bg-green-400 text-white hover:bg-green-600">></button>
+        `;
+    }
+
+    pagination.innerHTML = pages;
 }
