@@ -4,12 +4,12 @@ export function totalReference(floradesk){
 
 export function totalQuantity(floradesk){
     return floradesk.reduce((total,flora) =>{
-        return total + flora.quantity;
+        return total + Number(flora.quantity);
     },0);
 }
 
 export function totalValeur(floradesk){
     return floradesk.reduce((total,flora) =>{
-        return total + (flora.quantity * flora.price);
+        return total + (Number(flora.quantity) * Number(flora.price));
     },0);
 }

@@ -1,6 +1,6 @@
 export async function weatherFetch(ville){
     try{
-        const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${ville}&count=1&language=fr&countryCode=MA`);
+        const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(ville)}&count=10&language=fr&format=json`);
 
         if(!response.ok) throw new Error("Error");
 

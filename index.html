@@ -13,7 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 
-<body>
+<body class="w-full">
     <!--header-->
     <header class="bg-green-950 text-white">
         <nav class="w-full px-5 py-4">
@@ -32,7 +32,7 @@
         <!--tableau de bord information & meteo-->
         <section class="flex flex-col">
 
-            <div class="flex justify-between mb-4">
+            <div class="flex flex-col md:flex-row justify-between  mb-4">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-900">
                         Bonjour !
@@ -41,24 +41,17 @@
                         Voici un aperçu de votre pépinière aujourd'hui.
                     </p>
                 </div>
-                <div class="flex items-center bg-white border border-slate-200 rounded-xl px-1 focus:border-green-600">
-                    <i class="fa-solid fa-location-dot text-green-800"></i>
+                <div class="flex items-center w-full max-w-sm bg-white border border-slate-200 rounded-xl px-3 py-2 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100 transition">
 
-                    <select id="ville" class="bg-transparent text-sm font-medium text-slate-700 outline-none">
-                        <option value="Safi">Safi</option>
-                        <option value="Rabat">Rabat</option>
-                        <option value="Marrakech">Marrakech</option>
-                        <option value="Casablanca">Casablanca</option>
-                        <option value="Agadir">Agadir</option>
-                        <option value="Nador">Nador</option>
-                        <option value="Meknès">Meknès</option>
-                        <option value="Youssoufia">Youssoufia</option>
-                    </select>
+                    <i class="fa-solid fa-location-dot text-green-700"></i>
+                    <input type="search" name="search-ville" id="search-ville" placeholder="Rechercher une ville..." class="w-full px-3 py-2 outline-none text-sm text-slate-700 placeholder:text-slate-400">
+                    <button type="button" id="btn-search" class="bg-green-800 hover:bg-green-900 text-white rounded-lg px-4 py-3"><i class="fa-solid fa-magnifying-glass"></i></button>
+
                 </div>
             </div>
 
             <section id="plantes-information" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-gradient-to-br from-green-50 to-green-100 p-4 border-green-200 rounded-xl">
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-3 border-green-200 rounded-xl">
                     <div class="flex items-center gap-4 mb-4">
                         <span class="text-green-800 text-3xl"><i class="fa-solid fa-seedling"></i></span>
                         <div>
@@ -68,7 +61,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 border-blue-200 rounded-xl">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-3 border-blue-200 rounded-xl">
                     <div class="flex items-center gap-4 mb-4">
                         <span class="text-blue-800 text-3xl"><i class="fa-solid fa-cube"></i></span>
                         <div>
@@ -78,7 +71,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-4 border-orange-200 rounded-xl">
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-3 border-orange-200 rounded-xl">
                     <div class="flex items-center gap-4 mb-4">
                         <span class="text-orange-800 text-3xl"><i class="fa-solid fa-coins"></i></span>
                         <div>
@@ -89,17 +82,17 @@
                     </div>
                 </div>
                 <!--weather-->
-                <div id="meteo" class="bg-gradient-to-br from-sky-100 to-blue-200 border border-blue-200 rounded-2xl p-6 mb-4 h-full">
-                    <div class="flex items-center h-full">
+                <div id="meteo" class="bg-gradient-to-br from-sky-100 to-blue-200 border border-blue-200 rounded-2xl p-3 h-full mb-4">
+                    <div id="meteo-informations" class="flex items-center gap-5">
                         <div id="weather-info">
-                            <h3 class="font-bold text-slate-800">Météo à <span id="nom-ville"></span></h3>
-                            <h2 class="text-3xl font-bold text-slate-900"><span id="temperature"></span>°C</h2>
-                            <p class="text-sm text-slate-700">Vente : <span id="vente"></span>Km/h</p>
-                            <p class="text-sm text-slate-700">Précipitation : <span id="precipitation"></span>mm</p>
+                            <h3 class="font-bold text-slate-800">Météo à <span id="nom-ville">--</span></h3>
+                            <h2 class="text-3xl font-bold text-slate-900"><span id="temperature">--</span>°C</h2>
+                            <p class="text-sm text-slate-700">Vente : <span id="vente">--</span>Km/h</p>
+                            <p class="text-sm text-slate-700">Précipitation : <span id="precipitation">--</span>mm</p>
                         </div>
-                        
+                        <p id="conseil-message" class="bg-blue-300 border text-sm hidden w-50 border-blue-400 rounded-lg p-2"></p>
                     </div>
-                    <p id="erreur-meteo" class="text-red-600 text-sm mt-2"></p>
+                    <p id="erreur-meteo" class="text-red-600 text-sm flex justify-center mt-2"></p>
                 </div>
             </section>
         </section>
@@ -113,7 +106,7 @@
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1fr_200px_200px_auto] gap-3 mb-6">
                     <form id="form-recherche" class="w-full">
-                        <div class="flex-1 flex items-center gap-3 bg-white border border-slate-200 rounded-xl ms-5 lg:ms-0 px-3 lg:px-4">
+                        <div class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl ms-5 lg:ms-0 px-3 lg:px-4">
                             <i class="text-sm lg:text-2xl fa-solid fa-magnifying-glass text-slate-400"></i>
                             <input type="search" name="search-plant" id="search-plant" placeholder="Rechercher une plante..." class="w-full bg-white outline-none py-2 lg:py-4 text-slate-700 placeholder-gray-400">
                         </div>
@@ -124,6 +117,9 @@
                         class="outline-none bg-white border border-slate-200 focus:border-green-600  rounded-xl ms-5 lg:ms-0 px-3 lg:px-4">
                         <option value="az">Trier par : Nom (A-Z)</option>
                         <option value="za">Trier par : Nom (Z-A)</option>
+                        <option value="az">Trier par : Prix (croissant)</option>
+                        <option value="za">Trier par : Prix (décroissant)</option>
+                        <option value="za">Trier par : Quantité</option>
                     </select>
                     <button type="button" id="ouvrir-ajout" class="bg-green-800 hover:bg-green-900 text-white px-5 py-3 rounded-xl text-sm font-semibold">
                         <i class="fa-solid fa-plus"></i>
@@ -137,7 +133,6 @@
                 <div id="card-plantes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
                 <div id="aucun-resultat" class="hidden text-center py-12 bg-slate-50 border border-slate-300 rounded-xl">
-                    <i class="fa-solid fa-leaf text-4xl text-slate-300"></i>
                     <p class="font-medium text-slate-600">
                         Aucun plante trouvée.
                     </p>
@@ -188,12 +183,12 @@
                     </div>
                     <div>
                         <label for="prix-plante" class="text-sm font-medium text-slate-700 mb-1">Prix (DH)</label>
-                        <input type="number" name="prix-plante" id="prix-plante" placeholder="Ex : 120" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-green-600">
+                        <input type="text" name="prix-plante" id="prix-plante" placeholder="Ex : 120" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-green-600">
                         <p id="error-price" class="text-red-400 text-sm"></p>
                     </div>
                     <div>
                         <label for="quantite-plante" class="text-sm font-medium text-slate-700 mb-1">Quantité</label>
-                        <input type="number" name="quantite-plante" id="quantite-plante" placeholder="Ex : 25" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-green-600">
+                        <input type="text" name="quantite-plante" id="quantite-plante" placeholder="Ex : 25" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-green-600">
                         <p id="error-quantity" class="text-red-400 text-sm"></p>
                     </div>
                     <div>
@@ -204,12 +199,15 @@
                     <div class="w-full p-2">
                         <button id="btn" type="submit" class="bg-green-800 hover:bg-green-900 text-white rounded-lg px-3 py-2 text-sm font-semibold">Enregistrer</button>
                     </div>
+                    <div class="w-full p-2">
+                        <p id="message-confirmation" class="text-center py-3 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-sm hidden"></p>
+                    </div>
                 </form>
             </aside>
         </div>
 
         <!-- pagination -->
-        <section id="pagination" class="flex justify-center items-center gap-3 mt-8"></section>
+        <section id="pagination" class="flex justify-center items-center gap-3 mt-8 "></section>
     </main>
 
     <!--footer-->

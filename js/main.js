@@ -16,6 +16,7 @@ const wateringSelect = document.querySelector("#watering");
 const errorNom = document.querySelector("#error-nom");
 const errorCategorie = document.querySelector("#error-categorie");
 const errorExposition = document.querySelector("#error-exposition");
+const errorWatering = document.querySelector("#error-watering");
 const errorPrice = document.querySelector("#error-price");
 const errorQuantity = document.querySelector("#error-quantity");
 const errorImage = document.querySelector("#error-image");
@@ -24,10 +25,12 @@ const totalReferences = document.getElementById("nombre-references");
 const totalQuantites = document.getElementById("nombre-quantity");
 const totalValeurs = document.getElementById("nombre-total");
 const cards = document.getElementById("card-plantes");
+const aucunResultat = document.getElementById("aucun-resultat");
 const titreForm = document.getElementById("titre-formulaire");
 const paragraph = document.getElementById("paragraph");
 const btnForm = document.getElementById("btn");
-const villeSelect = document.getElementById("ville");
+const villeInput = document.getElementById("search-ville");
+const btnSearch = document.getElementById("btn-search");
 const nomVille = document.getElementById("nom-ville");
 const temperature = document.getElementById("temperature");
 const vente = document.getElementById("vente");
@@ -36,6 +39,9 @@ const searchInput = document.getElementById("search-plant");
 const category = document.getElementById("category");
 const tri = document.getElementById("tri");
 const pagination = document.getElementById("pagination");
+const conseilMessage = document.getElementById("conseil-message");
+const meteoErreur = document.getElementById("erreur-meteo");
+const messageConfirmation = document.getElementById("message-confirmation");
 
 let floradesk = [];
 let plantesFiltrer = [];
@@ -52,6 +58,9 @@ async function afficher(){
         floradesk =await initialiser();
         plantesFiltrer = floradesk;
         console.table(floradesk);
+
+        afficherContenus();
+        statistique();
 
         btnOuvrir.addEventListener("click", e =>{
             e.preventDefault();
@@ -88,6 +97,7 @@ async function afficher(){
                     return flora.id === idModif ? {...flora,...dataUp} : flora;
                 });
                 
+                messageConfirmation.textContent = "Plante modifiée avec succès !";
             }else{
                 const data = getFormData();
 
@@ -103,8 +113,16 @@ async function afficher(){
                 }
 
                 floradesk.push(nouvPlante);
+
+                messageConfirmation.textContent = "Plante ajoutée avec succès !";
                 currentPage = 1;
             }
+
+            messageConfirmation.classList.remove("hidden");
+
+            setTimeout(() => {
+                messageConfirmation.classList.add("hidden");
+            }, 3000);
 
             sauvegarder(floradesk);
 
@@ -124,7 +142,6 @@ async function afficher(){
 
             btnForm.textContent = "Enregister";
 
-            aside.classList.add("hidden");
         });
 
         cards.addEventListener("click", e =>{
@@ -134,6 +151,9 @@ async function afficher(){
             if(btnSup){
                 const id = btnSup.dataset.id;
 
+                const item = floradesk.find(flora => flora.id === id); 
+                if(!confirm(`Supprimer  « ${item.name} » ?`)) return;
+
                 floradesk = floradesk.filter(flora => flora.id !== id);
 
                 plantesFiltrer = filtrerTrie(floradesk);
@@ -142,8 +162,9 @@ async function afficher(){
 
                 afficherContenus();
 
-                
                 statistique();
+
+                alert("La plante a été supprimée avec succès !");
             }
 
             const btnModif = e.target.closest(".btn-modifier");
@@ -174,30 +195,21 @@ async function afficher(){
             }
         });
 
-        let ville = villeSelect.value;
-        let weather = await weatherFetch(ville);
-        let forecast = await forecastFetch(weather[0].latitude,weather[0].longitude);
+        const dernierVille = localStorage.getItem("ville");
 
-        nomVille.textContent = ville;
-        temperature.textContent = forecast.current.temperature_2m;
-        vente.textContent = forecast.current.wind_speed_10m;
-        precipitation.textContent = forecast.current.precipitation;
+        if(dernierVille){
+            villeInput.value = dernierVille;
+            afficherMeteo(dernierVille);
+        }
 
-        console.log(weather);
-        console.log(forecast);
+        villeInput.addEventListener("change",() =>{
+            localStorage.setItem("ville",villeInput.value.trim());
+        });
 
-        villeSelect.addEventListener("change",async e =>{
-            ville = e.target.value;
-            weather = await weatherFetch(ville);
-            forecast = await forecastFetch(weather[0].latitude,weather[0].longitude);
+        btnSearch.addEventListener("click", async e => {
+            const ville = villeInput.value.trim();
 
-            nomVille.textContent = ville;
-            temperature.textContent = forecast.current.temperature_2m;
-            vente.textContent = forecast.current.wind_speed_10m;
-            precipitation.textContent = forecast.current.precipitation;
-
-            console.log(weather);
-            console.log(forecast);
+            afficherMeteo(ville);
         });
 
         searchInput.addEventListener("input", () =>{
@@ -217,6 +229,14 @@ async function afficher(){
         });
 
         function afficherContenus(){
+            if(plantesFiltrer.length === 0){
+                aucunResultat.classList.remove("hidden");
+                cards.innerHTML = "";
+                pagination.innerHTML = "";
+                return;
+            }
+
+            aucunResultat.classList.add("hidden");
             const totalPages = Math.ceil(plantesFiltrer.length / limit);
 
             if(currentPage > totalPages){
@@ -231,8 +251,6 @@ async function afficher(){
             renderPagination(currentPage,totalPages);
         }
 
-        afficherContenus();
-
         pagination.addEventListener("click",e =>{
             e.preventDefault();
             const btn = e.target.closest("button");
@@ -243,7 +261,6 @@ async function afficher(){
             afficherContenus();
         });
 
-        statistique();
 
         recupererCategorySelect(categorySelect);
         recupererCategorySelect(categorieSelect);
@@ -332,8 +349,8 @@ function getFormData(){
         category : document.getElementById("categorie").value,
         exposition : document.getElementById("exposition").value,
         watering : document.getElementById("watering").value,
-        quantity : document.getElementById("quantite-plante").value,
-        price : document.getElementById("prix-plante").value,
+        quantity :Number(document.getElementById("quantite-plante").value),
+        price : Number(document.getElementById("prix-plante").value),
         image : document.getElementById("image-plante").value
     }
 }
@@ -342,6 +359,7 @@ function afficherError(error){
     errorNom.textContent = error.name;
     errorCategorie.textContent = error.category;
     errorExposition.textContent = error.exposition;
+    errorWatering.textContent = error.watering;
     errorPrice.textContent = error.price;
     errorQuantity.textContent = error.quantity;
     errorImage.textContent = error.image;
@@ -360,8 +378,8 @@ function getFormUpdateData(){
         category : document.getElementById("categorie").value,
         exposition : document.getElementById("exposition").value,
         watering : document.getElementById("watering").value,
-        quantity : document.getElementById("quantite-plante").value,
-        price : document.getElementById("prix-plante").value,
+        quantity : Number(document.getElementById("quantite-plante").value),
+        price : Number(document.getElementById("prix-plante").value),
         image : document.getElementById("image-plante").value
     }
 }
@@ -370,4 +388,49 @@ function statistique(){
     totalReferences.textContent = totalReference(floradesk);
     totalQuantites.textContent = totalQuantity(floradesk);
     totalValeurs.textContent = totalValeur(floradesk);
+}
+
+function conseilMeteo(temp,pre){
+    if(pre > 0){
+        return "Risque de pluie : réduire l'arrosage extérieur.";
+    }
+    
+    if(temp >= 30){
+        return "Forte chaleur : surveiller l'hydratation.";
+    }
+}
+
+async function afficherMeteo(ville) {
+    const weather = await weatherFetch(ville);
+
+    if(!weather){
+        meteoErreur.textContent = "Ville introuvable";
+        meteoErreur.classList.remove("hidden");
+        return;
+    }
+
+    const villeTrouvee = weather.find(w => w.name.toLowerCase() === ville.toLowerCase());
+
+    if(!villeTrouvee){
+        meteoErreur.textContent = "Ville introuvable";
+        meteoErreur.classList.remove("hidden");
+        return;
+    }
+
+    const forecast = await forecastFetch(villeTrouvee.latitude,villeTrouvee.longitude);
+    
+    const temp = forecast.current.temperature_2m;
+    const pre = forecast.current.precipitation;
+
+    nomVille.textContent = ville;
+    temperature.textContent = temp;
+    vente.textContent = forecast.current.wind_speed_10m;
+    precipitation.textContent = pre;
+
+    if (temp >= 30 || pre > 0) {
+        conseilMessage.classList.remove("hidden");
+        conseilMessage.textContent = conseilMeteo(temp, pre);
+    } else {
+        conseilMessage.classList.add("hidden");
+    }
 }

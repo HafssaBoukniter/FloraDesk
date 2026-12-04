@@ -67,7 +67,21 @@ export function filtrerTrie(floradesk){
         return search && categorie;
     });
 
-    filtrage.sort((a,b) => triSelect === "az" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+    if(triSelect === "az"){
+        filtrage.sort((a,b) => a.name.localeCompare(b.name));
+
+    }else if(triSelect === "za"){
+        filtrage.sort((a,b) => b.name.localeCompare(a.name));
+
+    }else if(triSelect === "croissant"){
+        filtrage.sort((a,b) => a.price - b.price);
+
+    }else if(triSelect === "decroissant"){
+        filtrage.sort((a,b) => b.price - a.price);
+
+    }else if(triSelect === "quantité"){
+        filtrage.sort((a,b) => a.quantity - b.quantity);
+    }
 
     return filtrage;
 }
@@ -81,26 +95,12 @@ export function renderPagination(page,total){
         pagination.innerHTML = "";
         return;
     }
-    
-    let pages = "";
 
-    if(page > 1){
-        pages += `
-            <button type="button" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""} class="px-4 py-2 rounded-lg bg-green-400 text-white hover:bg-green-600"><</button>
-        `;
-    }
+    pagination.innerHTML = `
+        <button type="button" data-page="${page - 1}" ${page === 1 ? "disabled" : ""} class="px-4 py-2 rounded-lg bg-green-400 text-white hover:bg-green-600">Précédent</button>
 
-    for(let i = 1; i <= total; i++){
-        pages += `
-            <button type="button" data-page="${i}" ${page == i ? "disabled" : ""} class="px-4 py-2 rounded-lg ${page === i ? "bg-green-500" : "bg-green-400"} text-white hover:bg-green-600">${i}</button>
-        `;
-    }
+        <span class="px-3 py-2 font-medium"> ${page}/${total} </span>
 
-    if(page < total){
-        pages += `
-            <button type="button" data-page="${page + 1}" ${page >= total ? "disabled" : ""} class="px-4 py-2 rounded-lg bg-green-400 text-white hover:bg-green-600">></button>
-        `;
-    }
-
-    pagination.innerHTML = pages;
+        <button type="button" data-page="${page + 1}" ${page === total ? "disabled" : ""} class="px-4 py-2 rounded-lg bg-green-400 text-white hover:bg-green-600">Suivant</button>
+    `;
 }

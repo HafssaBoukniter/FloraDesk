@@ -1,7 +1,7 @@
 const erreur ={};
-const REGEX_Nom = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{1,39}$/;
-const REGEX_QUANTITY = /^\d+$/;
-const REGEX_PRICE = /^\d+([.,]\d{1,2})?$/;
+const REGEX_Nom = /^[A-Za-zÀ-ÿ']+$/;
+const REGEX_QUANTITY = /^[0-9]+$/;
+const REGEX_PRICE = /^[0-9]+([.,][0-9]{1,2})?$/;
 const REGEX_URL = /^https?:\/\/\S+$/i;
 
 export function valider(data){
@@ -17,11 +17,15 @@ export function valider(data){
         erreur.exposition = "Veuillez sélectionner une exposition";
     }
 
-    if(!data.quantity.trim() || !REGEX_QUANTITY.test(data.quantity)){
+    if(data.watering === ""){
+        erreur.watering = "Veuillez sélectionner une arrosage";
+    }
+
+    if(!data.quantity || !REGEX_QUANTITY.test(data.quantity)){
         erreur.quantity = "Veuillez saisir une quantité valide";
     }
 
-    if(!data.price.trim() || !REGEX_PRICE.test(data.price) || data.price <= 0){
+    if(!data.price || !REGEX_PRICE.test(data.price) || data.price <= 0){
         erreur.price = "Le prix doit être un nombre supérieur à 0";
     }
 
