@@ -121,4 +121,4 @@ L'interface est conçue pour s'adapter à différents formats d'écran :
 - Mobile
 ---
 
-*FloraDesk – Simplifier la gestion de votre pépinière 🌿*
+*FloraDesk – Simplifier la gestion de votre pépinière *
