@@ -85,6 +85,17 @@ FloraDesk/
 └── README.md
 ```
 
+## Scaptures d'écran
+
+### Desctop
+![Desctop](./images/eranDesktop.png)
+
+### Mobile
+![Mobile](./images/eranmobile.png)
+
+### Tablette
+![Tablette](./images/ecrantablette.png)
+
 ## Installation et lancement
 
 1. Cloner le dépôt :
