@@ -107,24 +107,28 @@
                     <h2 class="text-xl font-bold text-slate-900 mb-3">Gestion de l'inventaire</h2>
                     <p class="text-sm text-slate-500 mt-1">Gérez et suivez toutes vos plantes.</p>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1fr_200px_200px_auto] gap-3 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1fr_200px_200px_auto] lg:h-12 gap-3 mb-6">
+
                     <form id="form-recherche" class="w-full">
-                        <div class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl ms-5 lg:ms-0 px-3 lg:px-4">
+                        <div class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-3 lg:px-4">
                             <i class="text-sm lg:text-2xl fa-solid fa-magnifying-glass text-slate-400"></i>
                             <input type="search" name="search-plant" id="search-plant" placeholder="Rechercher une plante..." class="w-full bg-white outline-none py-2 lg:py-4 text-slate-700 placeholder-gray-400">
                         </div>
                     </form>
-                    <select name="category" id="category" class="outline-none bg-white border border-slate-200 rounded-xl focus:border-green-600 ms-5 lg:ms-0 px-3 lg:px-4">
+
+                    <select name="category" id="category" class="w-full lg:h-full h-12 outline-none bg-white border border-slate-200 rounded-xl focus:border-green-600 px-3 lg:px-4">
                     </select>
-                    <select name="tri" id="tri"
-                        class="outline-none bg-white border border-slate-200 focus:border-green-600  rounded-xl ms-5 lg:ms-0 px-3 lg:px-4">
+
+                    <select name="tri" id="tri" class="w-full h-12 lg:h-full outline-none bg-white border border-slate-200 focus:border-green-600 rounded-xl px-3 lg:px-4">
+                        <option value="" selected>Tri multi-critères</option>
                         <option value="az">Trier par : Nom (A-Z)</option>
                         <option value="za">Trier par : Nom (Z-A)</option>
-                        <option value="az">Trier par : Prix (croissant)</option>
-                        <option value="za">Trier par : Prix (décroissant)</option>
-                        <option value="za">Trier par : Quantité</option>
+                        <option value="croissant">Trier par : Prix (croissant)</option>
+                        <option value="decroissant">Trier par : Prix (décroissant)</option>
+                        <option value="quantite">Trier par : Quantité</option>
                     </select>
-                    <button type="button" id="ouvrir-ajout" class="bg-green-800 hover:bg-green-900 text-white px-5 py-3 rounded-xl text-sm font-semibold">
+
+                    <button type="button" id="ouvrir-ajout" class="w-full h-12 lg:h-full bg-green-800 hover:bg-green-900 text-white px-5 rounded-xl text-sm font-semibold">
                         <i class="fa-solid fa-plus"></i>
                         Ajouter une plante
                     </button>

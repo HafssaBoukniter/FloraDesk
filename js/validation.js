@@ -1,5 +1,5 @@
 const erreur ={};
-const REGEX_Nom = /^[A-Za-zÀ-ÿ']+$/;
+const REGEX_Nom = /^[A-Za-zÀ-ÿ']+(?:\s+[A-Za-zÀ-ÿ']+)*$/;
 const REGEX_QUANTITY = /^[0-9]+$/;
 const REGEX_PRICE = /^[0-9]+([.,][0-9]{1,2})?$/;
 const REGEX_URL = /^https?:\/\/\S+$/i;

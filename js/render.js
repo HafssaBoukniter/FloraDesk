@@ -79,7 +79,7 @@ export function filtrerTrie(floradesk){
     }else if(triSelect === "decroissant"){
         filtrage.sort((a,b) => b.price - a.price);
 
-    }else if(triSelect === "quantité"){
+    }else if(triSelect === "quantite"){
         filtrage.sort((a,b) => a.quantity - b.quantity);
     }
 
