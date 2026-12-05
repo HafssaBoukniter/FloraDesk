@@ -83,16 +83,19 @@
                 </div>
                 <!--weather-->
                 <div id="meteo" class="bg-gradient-to-br from-sky-100 to-blue-200 border border-blue-200 rounded-2xl p-3 h-full mb-4">
+                    <p id="chargement-meteo" class="hidden text-blue-700 text-sm text-center py-3">
+                        Chargement des données météo...
+                    </p>
                     <div id="meteo-informations" class="flex items-center gap-5">
                         <div id="weather-info">
                             <h3 class="font-bold text-slate-800">Météo à <span id="nom-ville">--</span></h3>
                             <h2 class="text-3xl font-bold text-slate-900"><span id="temperature">--</span>°C</h2>
-                            <p class="text-sm text-slate-700">Vente : <span id="vente">--</span>Km/h</p>
-                            <p class="text-sm text-slate-700">Précipitation : <span id="precipitation">--</span>mm</p>
+                            <p class="text-sm text-slate-700">Vent : <span id="vente">--</span> Km/h</p>
+                            <p class="text-sm text-slate-700">Précipitations : <span id="precipitation">--</span> mm</p>
                         </div>
-                        <p id="conseil-message" class="bg-blue-300 border text-sm hidden w-50 border-blue-400 rounded-lg p-2"></p>
+                        <p id="conseil-message" class="bg-blue-300 border text-sm hidden w-1/2 border-blue-400 rounded-lg p-2"></p>
                     </div>
-                    <p id="erreur-meteo" class="text-red-600 text-sm flex justify-center mt-2"></p>
+                    <p id="erreur-meteo" class="hidden text-red-600 text-sm text-center mt-2"></p>
                 </div>
             </section>
         </section>
@@ -161,7 +164,6 @@
                     <div>
                         <label for="nom-scientific" class="text-sm font-medium text-slate-700 mb-1">Nom de la plante</label>
                         <input type="text" name="nom-scientific" id="nom-scientific" placeholder="Ex : Rose" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-green-600">
-                        <p id="error-nomscientific" class="text-red-400 text-sm"></p>
                     </div>
                     <div>
                         <label for="categorie" class="text-sm font-medium text-slate-700 mb-1">Catégorie</label>

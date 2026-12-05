@@ -36,11 +36,11 @@ const temperature = document.getElementById("temperature");
 const vente = document.getElementById("vente");
 const precipitation = document.getElementById("precipitation");
 const searchInput = document.getElementById("search-plant");
-const category = document.getElementById("category");
 const tri = document.getElementById("tri");
 const pagination = document.getElementById("pagination");
 const conseilMessage = document.getElementById("conseil-message");
 const meteoErreur = document.getElementById("erreur-meteo");
+const chargementMeteo = document.getElementById("chargement-meteo");
 const messageConfirmation = document.getElementById("message-confirmation");
 
 let floradesk = [];
@@ -122,6 +122,7 @@ async function afficher(){
 
             setTimeout(() => {
                 messageConfirmation.classList.add("hidden");
+                aside.classList.add("hidden");
             }, 3000);
 
             sauvegarder(floradesk);
@@ -152,6 +153,7 @@ async function afficher(){
                 const id = btnSup.dataset.id;
 
                 const item = floradesk.find(flora => flora.id === id); 
+                if(!item) return;
                 if(!confirm(`Supprimer  « ${item.name} » ?`)) return;
 
                 floradesk = floradesk.filter(flora => flora.id !== id);
@@ -202,13 +204,9 @@ async function afficher(){
             afficherMeteo(dernierVille);
         }
 
-        villeInput.addEventListener("change",() =>{
-            localStorage.setItem("ville",villeInput.value.trim());
-        });
-
         btnSearch.addEventListener("click", async e => {
             const ville = villeInput.value.trim();
-
+            if(!ville) return;
             afficherMeteo(ville);
         });
 
@@ -217,7 +215,7 @@ async function afficher(){
             currentPage = 1;
             afficherContenus();
         });
-        category.addEventListener("change", () =>{
+        categorySelect.addEventListener("change", () =>{
             plantesFiltrer = filtrerTrie(floradesk);
             currentPage = 1;
             afficherContenus();
@@ -262,8 +260,8 @@ async function afficher(){
         });
 
 
-        recupererCategorySelect(categorySelect);
         recupererCategorySelect(categorieSelect);
+        recupererCategorySelect(categorySelect);
         recupererExpositionSelect(expositionSelect);
         recupererWateringSelect(wateringSelect);
     }catch(err){
@@ -401,36 +399,50 @@ function conseilMeteo(temp,pre){
 }
 
 async function afficherMeteo(ville) {
-    const weather = await weatherFetch(ville);
+    chargementMeteo.classList.remove("hidden");
+    meteoErreur.classList.add("hidden");
+    try{
+        const weather = await weatherFetch(ville);
 
-    if(!weather){
-        meteoErreur.textContent = "Ville introuvable";
+        if(!weather){
+            meteoErreur.textContent = "Ville introuvable";
+            meteoErreur.classList.remove("hidden");
+            return;
+        }
+
+        const villeTrouvee = weather.find(w => w.name.toLowerCase() === ville.toLowerCase());
+
+        if(!villeTrouvee){
+            meteoErreur.textContent = "Ville introuvable";
+            meteoErreur.classList.remove("hidden");
+            return;
+        }
+
+        console.log(villeTrouvee.name);
+
+        localStorage.setItem("ville",villeTrouvee.name);
+
+        const forecast = await forecastFetch(villeTrouvee.latitude,villeTrouvee.longitude);
+        
+        const temp = forecast.current.temperature_2m;
+        const pre = forecast.current.precipitation;
+
+        nomVille.textContent = villeTrouvee.name;
+        temperature.textContent = temp;
+        vente.textContent = forecast.current.wind_speed_10m;
+        precipitation.textContent = pre;
+
+        if (temp >= 30 || pre > 0) {
+            conseilMessage.classList.remove("hidden");
+            conseilMessage.textContent = conseilMeteo(temp, pre);
+        } else {
+            conseilMessage.classList.add("hidden");
+        }
+    }catch(err){
+        console.error("Erreur météo :", err);
+        meteoErreur.textContent = "Impossible de récupérer les données météo.";
         meteoErreur.classList.remove("hidden");
-        return;
-    }
-
-    const villeTrouvee = weather.find(w => w.name.toLowerCase() === ville.toLowerCase());
-
-    if(!villeTrouvee){
-        meteoErreur.textContent = "Ville introuvable";
-        meteoErreur.classList.remove("hidden");
-        return;
-    }
-
-    const forecast = await forecastFetch(villeTrouvee.latitude,villeTrouvee.longitude);
-    
-    const temp = forecast.current.temperature_2m;
-    const pre = forecast.current.precipitation;
-
-    nomVille.textContent = ville;
-    temperature.textContent = temp;
-    vente.textContent = forecast.current.wind_speed_10m;
-    precipitation.textContent = pre;
-
-    if (temp >= 30 || pre > 0) {
-        conseilMessage.classList.remove("hidden");
-        conseilMessage.textContent = conseilMeteo(temp, pre);
-    } else {
-        conseilMessage.classList.add("hidden");
+    }finally{
+        chargementMeteo.classList.add("hidden");
     }
 }
