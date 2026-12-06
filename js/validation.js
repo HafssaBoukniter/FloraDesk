@@ -1,10 +1,11 @@
-const erreur ={};
-const REGEX_Nom = /^[A-Za-zÀ-ÿ']+(?:\s+[A-Za-zÀ-ÿ']+)*$/;
-const REGEX_QUANTITY = /^[0-9]+$/;
-const REGEX_PRICE = /^[0-9]+([.,][0-9]{1,2})?$/;
-const REGEX_URL = /^https?:\/\/\S+$/i;
+const REGEX_Nom = /^[a-zA-ZÀ-ÿ\s']+$/;
+const REGEX_QUANTITY = /^\d+$/;
+const REGEX_PRICE = /^\d+([.,]\d{1,2})?$/;
+const REGEX_URL = /^https?:\/\/\S+$/;
 
 export function valider(data){
+    const erreur ={};
+
     if(!data.name.trim() || !REGEX_Nom.test(data.name)){
         erreur.name = "Veuillez saisir un nom valide";
     }

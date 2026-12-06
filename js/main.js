@@ -46,6 +46,7 @@ const messageConfirmation = document.getElementById("message-confirmation");
 let floradesk = [];
 let plantesFiltrer = [];
 let modeModification = false;
+let validationActive = false;
 let idModif = null;
 let currentPage = 1;
 let limit = 9;
@@ -82,35 +83,40 @@ async function afficher(){
             aside.classList.add("hidden");
         });
 
-        formAddModif.addEventListener("submit", e =>{
+        
+        formAddModif.addEventListener("submit", e => {
             e.preventDefault();
+
             if(modeModification){
                 const dataUp = getFormUpdateData();
 
                 const erreur = valider(dataUp);
 
+                validationActive = true;
                 afficherError(erreur);
 
                 if(Object.keys(erreur).length > 0) return;
 
-                floradesk = floradesk.map(flora =>{
+                floradesk = floradesk.map(flora => {
                     return flora.id === idModif ? {...flora,...dataUp} : flora;
                 });
-                
+
                 messageConfirmation.textContent = "Plante modifiée avec succès !";
-            }else{
+
+            } else {
                 const data = getFormData();
 
                 const erreur = valider(data);
 
+                validationActive = true;
                 afficherError(erreur);
 
                 if(Object.keys(erreur).length > 0) return;
 
                 const nouvPlante = {
-                    id : genererId(),
+                    id: genererId(),
                     ...data
-                }
+                };
 
                 floradesk.push(nouvPlante);
 
@@ -130,19 +136,35 @@ async function afficher(){
             plantesFiltrer = filtrerTrie(floradesk);
 
             afficherContenus();
-
             statistique();
 
             formAddModif.reset();
 
             modeModification = false;
             idModif = null;
+            validationActive = false;
 
             titreForm.textContent = "Ajouter une plante";
             paragraph.textContent = "Remplissagez les informations.";
-
             btnForm.textContent = "Enregister";
+        });
 
+        formAddModif.addEventListener("input", () => {
+            if(!validationActive) return;
+
+            const data = modeModification ? getFormUpdateData() : getFormData();
+            const erreur = valider(data);
+
+            afficherError(erreur);
+        });
+
+        formAddModif.addEventListener("change", () => {
+            if(!validationActive) return;
+
+            const data = modeModification ? getFormUpdateData() : getFormData();
+            const erreur = valider(data);
+
+            afficherError(erreur);
         });
 
         cards.addEventListener("click", e =>{
@@ -354,13 +376,13 @@ function getFormData(){
 }
 
 function afficherError(error){
-    errorNom.textContent = error.name;
-    errorCategorie.textContent = error.category;
-    errorExposition.textContent = error.exposition;
-    errorWatering.textContent = error.watering;
-    errorPrice.textContent = error.price;
-    errorQuantity.textContent = error.quantity;
-    errorImage.textContent = error.image;
+    errorNom.textContent = error.name || "";
+    errorCategorie.textContent = error.category || "";
+    errorExposition.textContent = error.exposition || "";
+    errorWatering.textContent = error.watering || "";
+    errorPrice.textContent = error.price || "";
+    errorQuantity.textContent = error.quantity || "";
+    errorImage.textContent = error.image || "";
 }
 
 function genererId(){
