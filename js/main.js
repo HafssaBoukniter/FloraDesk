@@ -410,14 +410,24 @@ function statistique(){
     totalValeurs.textContent = totalValeur(floradesk);
 }
 
-function conseilMeteo(temp,pre){
-    if(pre > 0){
-        return "Risque de pluie : réduire l'arrosage extérieur.";
-    }
-    
-    if(temp >= 30){
-        return "Forte chaleur : surveiller l'hydratation.";
-    }
+function conseilMeteo(temp,pre,vent){
+    let conseil=""
+        if ( pre > 0) {
+           conseil = "Risque de pluie : réduire l'arrosage extérieur.";
+        }
+        else if (temp >= 35) {
+            conseil = "Forte chaleur : surveiller l'hydratation.";
+        }
+        else if (temp <= 5) {
+            conseil = "Température basse : protéger les plantes du froid.";
+        }
+        else if (vent >= 30) {
+            conseil = "Vent fort : protéger les plantes fragiles.";
+        }
+        else {
+            conseil = "Conditions favorables : continuer l'entretien habituel.";
+        }
+   return conseil
 }
 
 async function afficherMeteo(ville) {
@@ -448,18 +458,15 @@ async function afficherMeteo(ville) {
         
         const temp = forecast.current.temperature_2m;
         const pre = forecast.current.precipitation;
+        const vent = forecast.current.wind_speed_10m;
 
         nomVille.textContent = villeTrouvee.name;
         temperature.textContent = temp;
-        vente.textContent = forecast.current.wind_speed_10m;
+        vente.textContent = vent;
         precipitation.textContent = pre;
 
-        if (temp >= 30 || pre > 0) {
-            conseilMessage.classList.remove("hidden");
-            conseilMessage.textContent = conseilMeteo(temp, pre);
-        } else {
-            conseilMessage.classList.add("hidden");
-        }
+        conseilMessage.classList.remove("hidden");
+        conseilMessage.textContent = conseilMeteo(temp, pre, vent);
     }catch(err){
         console.error("Erreur météo :", err);
         meteoErreur.textContent = "Impossible de récupérer les données météo.";
